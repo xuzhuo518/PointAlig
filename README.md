@@ -1,112 +1,110 @@
-# PointAlign — CPLC experimental analysis
+# PointAlign | Supplementary Experiments
 
-**Curriculum-Guided Point-Language Contrastive Learning (CPLC)**
+**Point-wise Alignment with Language Guidance for Open-Vocabulary 3D Understanding**
 
-This repository presents tables and original figures from the extended PointAlign manuscript, organized for convenient inspection. The numerical values below are transcribed from the manuscript, not newly computed results. Original vector PDFs and PNG previews are supplied where available. Raw logs and training code are not included.
+Additional experimental results from the extended manuscript, focusing on CPLC effectiveness, training stability and backbone-controlled comparisons.
 
-> **Protocol note:** The extended manuscript describes a staged, entity-wise candidate-selection curriculum (top half → all → bottom half, with default transitions at 0.4 and 0.8). The ICASSP 2027 submission describes a cosine schedule over semantic description pools after a 10-epoch warm-up. The extended-manuscript results below must not be interpreted as a verified matched comparison of the submitted cosine schedule without checking the experimental runs and their configurations. No equivalence between these schedules is asserted here.
+## 1. CPLC effectiveness
 
-## 1. Controlled alignment and curriculum analysis
+| ScanNet f-mIoU ↑ | Early-stop time ↓ | Four-seed standard deviation ↓ |
+| :---: | :---: | :---: |
+| **73.4%** | **9.5 h** | **0.25 pp** |
+| +0.8 pp vs. random | −20.8% vs. random | −37.5% vs. random |
 
-ScanNet foreground mIoU (f-mIoU, %). The extended manuscript states that rows within each backbone group share training data and text encoder. Std. is the standard deviation over four random seeds. Time denotes early-stop training time, as reported in the manuscript; the stopping rule is not specified in the supplied source.
+**Frozen Sonata · ScanNet · four random seeds**
 
-### (a) Single-positive baseline settings
+| Alignment | Description selection | f-mIoU (%) ↑ | Std. (pp) ↓ | Time (h) ↓ |
+| :--- | :--- | ---: | ---: | ---: |
+| Entity-level | Average | 63.2 | 0.30 | 9.5 |
+| Point-level | Average | 70.7 | 0.29 | 11.0 |
+| Point-level | Random | 72.6 | 0.40 | 12.0 |
+| **Point-level (CPLC)** | **Curriculum** | **73.4** | **0.25** | **9.5** |
 
-| Setting | Pretrained | Early-stop time (h) | Point-level alignment | Multi-positive | Curriculum | f-mIoU (%) | Std (pp) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Instance-level MPEC-style | No | 18.5 | No | No | No | 66.8 | 0.33 |
-| Point-level MPEC-style | No | 20.0 | Yes | No | No | 67.0 | 0.38 |
-| Instance-level Sonata-base | Yes | 9.0 | No | No | No | 62.6 | 0.31 |
-| Point-level Sonata-base | Yes | 10.5 | Yes | No | No | 69.8 | 0.32 |
+*Within each backbone group, training data and text encoder are shared. Time is reported at early stopping; the stopping rule is not specified in the extended manuscript.* [CSV](tables/controlled_alignment.csv)
 
-### (b) Frozen Sonata, multi-positive candidate settings
+> **Protocol note:** These results are from the extended manuscript's staged, entity-wise curriculum. Equivalence to the submitted 10-epoch warm-up and cosine description-pool schedule has not been verified.
 
-| Setting | Pretrained | Early-stop time (h) | Point-level alignment | Multi-positive | Curriculum | f-mIoU (%) | Std (pp) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Instance-level, avg | Yes | 9.5 | No | Yes | No | 63.2 | 0.3 |
-| Point-level, avg | Yes | 11.0 | Yes | Yes | No | 70.7 | 0.29 |
-| Point-level, random | Yes | 12.0 | Yes | Yes | No | 72.6 | 0.4 |
-| CPLC (ours) | Yes | 9.5 | Yes | Yes | Yes | 73.4 | 0.25 |
+## 2. Training dynamics and seed variability
 
-[CSV: controlled alignment](tables/controlled_alignment.csv)
+![Validation f-mIoU, alignment loss, gradient norm and final four-seed performance](figures/training_dynamics.png)
 
-The reported staged curriculum improves over random positive selection by 0.8 percentage points and reduces reported early-stop time from 12.0 to 9.5 h (20.8%). The reported seed standard deviation decreases from 0.40 to 0.25 percentage points. These comparisons refer to the extended-manuscript results, subject to the protocol note above.
+*Original diagnostic figure (100 epochs). The entity-level reference is the MPEC-style single-positive baseline (66.8 ± 0.33), not the 63.2 row in Section 1. Raw logs are not included.* [PDF](figures/training_dynamics.pdf)
 
-## 2. Training dynamics
+## 3. Backbone-controlled alignment
 
-![Original training-dynamics figure](figures/training_dynamics.png)
+**Single-positive supervision · ScanNet f-mIoU (%)**
 
-The four panels report validation performance, alignment loss, gradient norm, and final performance with seed variance. The manuscript describes the curves as diagnostic runs continued to a 100-epoch budget for visualization. The figure's entity-level reference (66.8 ± 0.33, 18.5 h) is the single-positive MPEC-style setting, not the frozen-Sonata multi-positive averaging row (63.2). The original plot is provided as supplied; raw logs were not included in the manuscript archive.
+| Backbone | Entity-level | Point-level | Gain (pp) | Std. (entity / point) | Time (h, entity / point) |
+| :--- | ---: | ---: | ---: | :---: | :---: |
+| MPEC-style (from scratch) | 66.8 | 67.0 | +0.2 | 0.33 / 0.38 | 18.5 / 20.0 |
+| Frozen Sonata | 62.6 | **69.8** | **+7.2** | 0.31 / 0.32 | 9.0 / 10.5 |
 
-[Original PDF](figures/training_dynamics.pdf)
+[Full controlled-alignment CSV](tables/controlled_alignment.csv)
 
-## 3. Curriculum transition-point sensitivity (staged schedule)
+## 4. Curriculum sensitivity
 
-ScanNet; mean and standard deviation over four seeds; all other settings fixed according to the extended manuscript.
+**Staged curriculum · ScanNet · four seeds**
 
-| Transition points | f-mIoU (%) | Std (pp) | Early-stop time (h) |
-| --- | --- | --- | --- |
+| Transition points | f-mIoU (%) ↑ | Std. (pp) ↓ | Time (h) ↓ |
+| :---: | ---: | ---: | ---: |
 | (0.2, 0.7) | 73.0 | 0.29 | 10.0 |
-| (0.4, 0.8) | 73.4 | 0.25 | 9.5 |
+| **(0.4, 0.8)** | **73.4** | **0.25** | **9.5** |
 | (0.6, 0.9) | 71.5 | 0.25 | 9.5 |
 
-[CSV: sensitivity](tables/curriculum_sensitivity.csv)
+[CSV](tables/curriculum_sensitivity.csv)
 
-## 4. Component ablation
-
-| Sonata | CPLC | MFAD+ACM | f-mIoU (%) |
-| --- | --- | --- | --- |
-| No | No | No | 56.3 |
-| Yes | No | No | 63.9 |
-| No | Yes | No | 57.1 |
-| Yes | Yes | No | 72.9 |
-| No | No | Yes | 56.8 |
-| Yes | No | Yes | 64.1 |
-| No | Yes | Yes | 60.1 |
-| Yes | Yes | Yes | 73.4 |
-
-[CSV: component ablation](tables/component_ablation.csv)
-
-The 56.3 baseline is described by the authors as an MPEC-style encoder trained from scratch, using only final SpConv32 decoder features projected through an MLP, with single-positive entity-level alignment. This component-ablation baseline is distinct from the 66.8 single-positive baseline in the controlled alignment table; the supplied manuscript does not establish all differences between those configurations.
-
-## 5. Qualitative representation analysis
+## 5. Representation analysis
 
 ### Point-feature clustering
 
-![Qualitative comparison of point-feature clustering](figures/alignment_clusters.png)
+![Frozen Sonata, PointAlign and EntityAlign feature clustering](figures/alignment_clusters.png)
 
-Comparison of frozen Sonata, PointAlign with point-level alignment, and EntityAlign with instance-level alignment, as described in the extended manuscript.
+[PDF](figures/alignment_clusters.pdf)
 
-[Original PDF](figures/alignment_clusters.pdf)
+### t-SNE visualization
 
-### t-SNE feature visualization
+![Entity-level single-positive versus point-level multi-positive curriculum alignment](figures/tsne.png)
 
-![Original t-SNE visualization](figures/tsne.png)
+| Cluster purity (%) | Entity-level | Point-level + curriculum |
+| :--- | ---: | ---: |
+| Table | 51.9 | **57.1** |
+| Chair | 58.3 | **77.8** |
 
-The manuscript compares instance-level single-positive alignment (left) with point-level multi-positive curriculum alignment (right). The reported cluster purity for table increases from 51.9% to 57.1%, and chair from 58.3% to 77.8%. This comparison changes multiple factors and is not an isolated curriculum ablation.
+*Multiple factors differ; this is not an isolated curriculum ablation.*
 
-### Qualitative category and compositional queries
+## 6. Additional results
 
-![Point-text similarity maps](figures/open_vocabulary_queries.png)
+<details>
+<summary><b>Component ablation (submitted Table 4(a)) and baseline configuration</b></summary>
 
-Original query-conditioned point–text similarity visualization. Red denotes higher similarity. The leftmost panel shows the input scene; no separate ground-truth panel is identified here.
+| Sonata | CPLC | MFAD+ACM | f-mIoU (%) ↑ |
+| :---: | :---: | :---: | ---: |
+| — | — | — | 56.3 |
+| ✓ | — | — | 63.9 |
+| — | ✓ | — | 57.1 |
+| ✓ | ✓ | — | 72.9 |
+| — | — | ✓ | 56.8 |
+| ✓ | — | ✓ | 64.1 |
+| — | ✓ | ✓ | 60.1 |
+| ✓ | ✓ | ✓ | **73.4** |
 
-[Original PDF](figures/open_vocabulary_queries.pdf)
+**56.3 baseline:** MPEC-style encoder trained from scratch; final SpConv32 decoder features → MLP → text embedding space; single-positive entity-level alignment without multi-scale fusion. Distinct from the 66.8 controlled-alignment baseline; full configuration differences are not established in the supplied manuscript.
 
-## 6. Supporting method-level efficiency results
+[CSV](tables/component_ablation.csv)
 
-These are overall PointAlign results from the extended manuscript, not isolated measurements of the curriculum contribution.
+</details>
 
-### Data efficiency (f-mIoU, %)
+<details>
+<summary><b>Data efficiency and computational resources</b></summary>
 
-| Dataset | 1% | 5% | 10% | 20% | Full |
-| --- | --- | --- | --- | --- | --- |
+Overall PointAlign results, not isolated CPLC effects.
+
+| Dataset (f-mIoU, %) | 1% | 5% | 10% | 20% | Full |
+| :--- | ---: | ---: | ---: | ---: | ---: |
 | ScanNet | 50.2 | 67.2 | 69.6 | 70.1 | 73.4 |
 | ScanNet200 | 5.2 | 7.0 | 9.8 | 10.2 | 11.6 |
 
-[CSV: data efficiency](tables/data_efficiency.csv)
-
-### Efficiency and resource comparison on ScanNet
+[CSV](tables/data_efficiency.csv)
 
 | Method | f-mIoU (%) | f-mAcc (%) | Multi-view inference | Early-stop time (h) | Extra storage (GB) | Latency (s/scene) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -124,7 +122,21 @@ These are overall PointAlign results from the extended manuscript, not isolated 
 
 [CSV: resource comparison](tables/resource_comparison.csv)
 
-## Source mapping
+</details>
+
+<details>
+<summary><b>Qualitative category and compositional queries</b></summary>
+
+![Point-text similarity maps](figures/open_vocabulary_queries.png)
+
+Red denotes higher similarity. Left: input scene. [PDF](figures/open_vocabulary_queries.pdf)
+
+</details>
+
+<details>
+<summary><b>Source mapping and reproducibility notes</b></summary>
+
+All numerical results and figures are from the extended manuscript, except the submitted component-ablation table and the author's baseline clarification. No new experimental runs are claimed. Training code and raw logs are not included.
 
 | Repository item | Extended manuscript label |
 |---|---|
@@ -138,3 +150,4 @@ These are overall PointAlign results from the extended manuscript, not isolated 
 | Data efficiency | `tab:Data Efficiency.` |
 | Resource comparison | `tab:method_comparison` |
 
+</details>
