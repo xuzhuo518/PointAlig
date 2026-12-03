@@ -41,19 +41,7 @@ Additional experimental results from the extended manuscript, focusing on CPLC e
 
 [Full controlled-alignment CSV](tables/controlled_alignment.csv)
 
-## 4. Curriculum sensitivity
-
-**Staged curriculum · ScanNet · four seeds**
-
-| Transition points | f-mIoU (%) ↑ | Std. (pp) ↓ | Time (h) ↓ |
-| :---: | ---: | ---: | ---: |
-| (0.2, 0.7) | 73.0 | 0.29 | 10.0 |
-| **(0.4, 0.8)** | **73.4** | **0.25** | **9.5** |
-| (0.6, 0.9) | 71.5 | 0.25 | 9.5 |
-
-[CSV](tables/curriculum_sensitivity.csv)
-
-## 5. Representation analysis
+## 4. Representation analysis
 
 ### Point-feature clustering
 
@@ -72,27 +60,7 @@ Additional experimental results from the extended manuscript, focusing on CPLC e
 
 *Multiple factors differ; this is not an isolated curriculum ablation.*
 
-## 6. Additional results
-
-<details>
-<summary><b>Component ablation (submitted Table 4(a)) and baseline configuration</b></summary>
-
-| Sonata | CPLC | MFAD+ACM | f-mIoU (%) ↑ |
-| :---: | :---: | :---: | ---: |
-| — | — | — | 56.3 |
-| ✓ | — | — | 63.9 |
-| — | ✓ | — | 57.1 |
-| ✓ | ✓ | — | 72.9 |
-| — | — | ✓ | 56.8 |
-| ✓ | — | ✓ | 64.1 |
-| — | ✓ | ✓ | 60.1 |
-| ✓ | ✓ | ✓ | **73.4** |
-
-**56.3 baseline:** MPEC-style encoder trained from scratch; final SpConv32 decoder features → MLP → text embedding space; single-positive entity-level alignment without multi-scale fusion. Distinct from the 66.8 controlled-alignment baseline; full configuration differences are not established in the supplied manuscript.
-
-[CSV](tables/component_ablation.csv)
-
-</details>
+## 5. Additional results
 
 <details>
 <summary><b>Data efficiency and computational resources</b></summary>
@@ -130,24 +98,5 @@ Overall PointAlign results, not isolated CPLC effects.
 ![Point-text similarity maps](figures/open_vocabulary_queries.png)
 
 Red denotes higher similarity. Left: input scene. [PDF](figures/open_vocabulary_queries.pdf)
-
-</details>
-
-<details>
-<summary><b>Source mapping and reproducibility notes</b></summary>
-
-All numerical results and figures are from the extended manuscript, except the submitted component-ablation table and the author's baseline clarification. No new experimental runs are claimed. Training code and raw logs are not included.
-
-| Repository item | Extended manuscript label |
-|---|---|
-| Controlled alignment | `tab:controlled_curriculum` |
-| Curriculum sensitivity | `tab:cplc_sensitivity` |
-| Component ablation | `tab:Component analysis on ScanNet.` |
-| Training dynamics | `fig:curriculum` |
-| Point-feature clustering | `fig:alignment_clusters` |
-| t-SNE | `fig:tsne` |
-| Compositional queries | `fig:open_vocabulary_qa` |
-| Data efficiency | `tab:Data Efficiency.` |
-| Resource comparison | `tab:method_comparison` |
 
 </details>
