@@ -1,0 +1,9 @@
+Setting,Pretrained,Early-stop time (h),Point-level alignment,Multi-positive,Curriculum,f-mIoU (%),Std (pp)
+Instance-level MPEC-style,No,18.5,No,No,No,66.8,0.33
+Point-level MPEC-style,No,20.0,Yes,No,No,67.0,0.38
+Instance-level Sonata-base,Yes,9.0,No,No,No,62.6,0.31
+Point-level Sonata-base,Yes,10.5,Yes,No,No,69.8,0.32
+"Instance-level, avg",Yes,9.5,No,Yes,No,63.2,0.3
+"Point-level, avg",Yes,11.0,Yes,Yes,No,70.7,0.29
+"Point-level, random",Yes,12.0,Yes,Yes,No,72.6,0.4
+CPLC (ours),Yes,9.5,Yes,Yes,Yes,73.4,0.25
