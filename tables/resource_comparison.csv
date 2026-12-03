@@ -1,0 +1,12 @@
+Method,f-mIoU (%),f-mAcc (%),Multi-view inference,Early-stop time (h),Extra storage (GB),Latency (s/scene)
+MaskCLIP,23.1,40.9,Yes,--,--,1.7
+OpenScene-2D,58.0,68.5,Yes,--,--,106.1
+OpenScene-3D (SPUNet16),57.2,69.9,No,24.7,117.3,0.08
+OpenScene-3D (SPUNet32),57.8,70.3,No,25.3,117.3,0.1
+PLA (SPUNet16),17.7,33.5,No,11.5,1.1,0.08
+PLA (SPUNet32),19.1,41.5,No,12.0,1.1,0.1
+RegionPLC (SPUNet16),56.9,75.6,No,12.5,5.5,0.08
+RegionPLC (SPUNet32),59.6,77.5,No,13.0,5.5,0.1
+RegionPLC + OpenScene-3D (SPUNet16),60.1,74.4,No,25.9,122.8,0.08
+RegionPLC + OpenScene-3D (SPUNet32),63.6,80.3,No,26.4,122.8,0.1
+PointAlign (SpConv32-Decoder),73.4,87.2,No,9.5,1.8,0.1
